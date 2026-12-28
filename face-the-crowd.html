@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Face the crowd</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="games.css">
+<style>
+.scene{background:var(--sky);border-radius:.8rem;padding:.8rem 1.4rem;font-size:1.5rem;font-weight:700}
+.cards{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1.1rem}
+.cards section{display:flex;flex-direction:column;border-radius:1rem;overflow:hidden;background:var(--pale)}
+.cards h3{margin:0;padding:.6rem;text-align:center;font-size:1.5rem}
+.cards button{flex:1;margin:1rem;font:700 1.4rem Calibri,Carlito,sans-serif;color:var(--ink);background:#fff;border:3px dashed var(--sky);border-radius:.8rem;cursor:pointer;min-height:8rem}
+.cards button:hover{background:var(--mist)}
+.cards p{flex:1;display:grid;place-items:center;text-align:center;padding:1rem 1.2rem;font:700 1.7rem/1.25 var(--head)}
+.bubble{flex:1;position:relative;display:grid;place-items:center;text-align:center;background:var(--pale);border:3px solid var(--sky);border-radius:1.6rem;padding:1.2rem 2.5rem;margin-bottom:1.4rem;min-height:8rem;font:700 3.2rem/1.15 var(--head)}
+.bubble::after{content:"";position:absolute;bottom:-1.15rem;left:14%;width:2rem;height:2rem;background:var(--pale);border:solid var(--sky);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.answer{background:var(--peach);border-radius:.8rem;padding:.9rem 1.4rem;display:grid;gap:.7rem;font-size:1.35rem}
+.answer .actions,.turn{justify-content:space-between}
+.vote{flex:1;display:grid;place-content:center;justify-items:center;gap:1.6rem;text-align:center}
+.vote h2{font-size:3rem}
+.vote .award{font-size:1.8rem}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Mzumbe University logo">
+  <h1>Face the crowd</h1>
+  <button id="timer" class="btn" type="button"></button>
+  <button id="restart" class="btn" type="button">Restart game</button>
+  <a class="btn nav" href="index.html">All games</a>
+</header>
+<main id="game"></main>
+<footer id="strip"></footer>
+<script src="games.js"></script>
+<script>
+const { el } = CBM;
+const POINTS = 10, CLEAREST = 5, PREPARE = 180, SPEAK = 60;
+// The first four are the printed cards of the lab. The last four were added for this page.
+const QUESTIONS = [
+  { ask: 'Can I drink this water today, yes or no?', good: 'We do not know yet, so there is no flag and no promise. The bag and the plate disagree, so we must test again. Treat the water until then.' },
+  { ask: 'The bag is yellow. Why is there no green flag?', good: 'The plate found E. coli, and the bag should have found it too. One of the tests went wrong. A yellow bag alone is not enough for a green flag.' },
+  { ask: 'Last month it was safe. Why test it again?', good: 'A result tells you about the water on the day of the sample. Water changes, so we test regularly.' },
+  { ask: 'What should I do with my water tonight?', good: 'Treat it before drinking, for example by boiling, and store it in a clean, covered container.' },
+  { ask: 'The water is clear and tastes good. What is the problem?', good: 'You cannot see or taste E. coli. Clear water can still make you ill. The plate has blue spots, so treat the water until we have tested again.' },
+  { ask: 'The plate has blue spots. Why is there no red flag?', good: 'Blue spots are a warning, but the bag does not agree. A flag must rest on a result we can trust, so we test again first. Until then, treat the water.' },
+  { ask: 'When will you give us the real answer?', good: 'We take a new sample, and it needs 24 hours after we seal it. I can promise when I will come back, but not what the result will be.' },
+  { ask: 'Who made our water dirty?', good: 'The test cannot tell us that. E. coli comes from the faeces of people or animals. We can look for risks around the pump together, without blaming anyone.' }
+];
+const SCENE = 'The bag is yellow, but the plate has blue spots. People are waiting for your answer.';
+const shuffled = () => {
+  const a = QUESTIONS.map((_, i) => i);
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+// Four cards a game, one for each possible team. A second game uses the four cards that are left.
+const deal = (pile = []) => {
+  const from = pile.length >= 4 ? pile : shuffled();
+  return { cards: from.slice(0, 4), pile: from.slice(4), drawn: [], turn: -1, shown: false, good: [[], [], [], []], clearest: [] };
+};
+const saved = CBM.progress('crowd');
+let state = saved.load(deal);
+saved.save(state);
+const secondsNow = () => state.turn < 0 ? PREPARE : SPEAK;
+const timer = CBM.timer(secondsNow());
+const game = document.getElementById('game');
+const button = (text, cls, onclick) => el('button', { type: 'button', className: 'btn ' + cls, textContent: text, onclick });
+const change = fn => { fn(); saved.save(state); draw(); };
+const restart = () => { change(() => { state = deal(state.pile); }); timer.reset(PREPARE); };
+document.getElementById('restart').onclick = restart;
+const goTo = turn => { change(() => { state.turn = turn; state.shown = false; }); timer.reset(SPEAK); };
+const keep = () => saved.save(state);
+
+function drawCards(teams) {
+  const cards = teams.map(t => {
+    const head = el('h3', { textContent: t.name });
+    head.style.background = t.colour;
+    if (state.drawn.includes(t.i)) return el('section', {}, head, el('p', { textContent: QUESTIONS[state.cards[t.i]].ask }));
+    const b = button('Draw a card', '', () => change(() => { state.drawn.push(t.i); }));
+    b.className = '';
+    b.setAttribute('aria-label', 'Draw a card for ' + t.name);
+    return el('section', {}, head, b);
+  });
+  const ready = teams.every(t => state.drawn.includes(t.i));
+  return [
+    el('p', { className: 'scene', textContent: SCENE }),
+    el('p', { className: 'rule', textContent: 'Draw your question, choose a speaker to play the water monitor, and prepare for 3 minutes. A true, honest answer wins 10 points.' }),
+    el('div', { className: 'cards' }, ...cards),
+    ...(ready ? [el('div', { className: 'actions' }, button('Face the crowd', 'go', () => goTo(0)))] : [])
+  ];
+}
+
+function drawTurn(teams) {
+  const t = teams[state.turn], q = QUESTIONS[state.cards[t.i]];
+  const crowd = teams.filter(x => x !== t).map(x => x.name).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  const last = state.turn === teams.length - 1;
+  const title = el('h2', { textContent: `${t.name} faces the crowd` });
+  const bottom = state.shown
+    ? el('section', { className: 'answer' },
+        el('p', {}, el('strong', { textContent: 'A good answer: ' }), q.good),
+        el('div', { className: 'actions' },
+          el('strong', { textContent: `Correct and honest? ${POINTS} points` }),
+          CBM.award(POINTS, state.good[t.i], { only: t.i, onChange: keep }),
+          button(last ? 'Vote for the clearest speaker' : 'Next team', 'go', () => goTo(state.turn + 1))))
+    : el('div', { className: 'actions turn' },
+        el('p', { className: 'rule', textContent: `Speak for one minute. Then the crowd, ${crowd}, may ask one more question.` }),
+        button('Show a good answer', 'go', () => change(() => { state.shown = true; })));
+  return [title, el('p', { className: 'scene', textContent: SCENE }), el('div', { className: 'bubble', textContent: q.ask }), bottom];
+}
+
+function draw() {
+  const teams = CBM.teams();
+  if (state.turn < 0) return game.replaceChildren(...drawCards(teams));
+  if (state.turn < teams.length) return game.replaceChildren(...drawTurn(teams));
+  if (state.turn === teams.length) {
+    return game.replaceChildren(el('section', { className: 'vote' },
+      el('h2', { textContent: 'Who was the clearest speaker?' }),
+      el('p', { className: 'rule', textContent: `Point at the same moment. Do not point to your own team. The winner gets ${CLEAREST} more points.` }),
+      CBM.award(CLEAREST, state.clearest, { single: true, onChange: keep }),
+      button('Finish', 'go', () => change(() => { state.turn = 99; }))));
+  }
+  const total = {};
+  teams.forEach(t => { total[t.i] = state.good[t.i].length * POINTS + (state.clearest.includes(t.i) ? CLEAREST : 0); });
+  game.replaceChildren(CBM.endScreen(total, restart));
+  CBM.carryScores();
+}
+draw();
+</script>
+</body>
+</html>

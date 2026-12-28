@@ -62,11 +62,12 @@ const CBM = (() => {
   });
 
   // ---- Team buttons: press to give the points, press again to take them back ----
-  function award(points, chosen, { single = false, onChange }) {
+  function award(points, chosen, { single = false, only, onChange }) {
     const row = el('div', { className: 'award' });
-    const buttons = teams().map(t => {
+    const buttons = teams().filter(t => only === undefined || t.i === only).map(t => {
       const b = el('button', { type: 'button', textContent: t.name });
       b.setAttribute('aria-label', `${points} points for ${t.name}`);
+      b.dataset.team = t.i;
       b.onclick = () => {
         const on = chosen.includes(t.i);
         if (single) chosen.filter(i => i !== t.i).forEach(i => give(i, -points));
@@ -78,7 +79,7 @@ const CBM = (() => {
       };
       return b;
     });
-    const mark = () => buttons.forEach((b, i) => b.setAttribute('aria-pressed', chosen.includes(i)));
+    const mark = () => buttons.forEach(b => b.setAttribute('aria-pressed', chosen.includes(+b.dataset.team)));
     mark();
     row.append(...buttons);
     return row;
@@ -116,7 +117,7 @@ const CBM = (() => {
       b.textContent = done ? 'Time is up' : clock + (running ? ' Pause' : ' Start');
       b.className = done ? 'btn end' : 'btn';
     };
-    const reset = () => { left = seconds * 1000; running = done = false; draw(); };
+    const reset = (newSeconds = seconds) => { seconds = newSeconds; left = seconds * 1000; running = done = false; draw(); };
     b.onclick = () => {
       if (done) return reset();
       running = !running;

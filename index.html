@@ -7,13 +7,13 @@
 <link rel="icon" href="logo.png">
 <link rel="stylesheet" href="games.css">
 <style>
-.games{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
+.games{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem}
 .card{display:flex;flex-direction:column;border-radius:1rem;overflow:hidden;background:var(--pale);color:var(--ink);text-decoration:none;transition:transform .15s}
 .card:hover{transform:translateY(-.3rem)}
-.pic{flex:1;display:grid;place-items:center;padding:1rem;min-height:10rem}
-.pic svg{height:min(30vh,15rem);max-width:100%}
-.text{padding:1rem 1.5rem 1.4rem;display:grid;gap:.4rem;font-size:1.2rem}
-.text h2{font-size:2rem}
+.pic{display:grid;place-items:center;padding:1rem;min-height:10rem}
+.pic svg{height:min(34vh,16rem);max-width:100%}
+.text{flex:1;padding:1rem 1.2rem 1.2rem;display:grid;grid-template-rows:auto 1fr auto;gap:.4rem;font-size:1.2rem}
+.text h2{font-size:1.8rem}
 @media (max-width:700px){.games{grid-template-columns:1fr}body{padding:1rem}}
 </style>
 </head>
@@ -35,6 +35,10 @@
     <a class="card" href="survey-detective.html">
       <div class="pic" style="background:#fdc695"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="16" y="8" width="70" height="98" rx="7" fill="#fff"/><path d="M28 28h46M28 44h46M28 60h26M28 76h20" stroke="#87ceeb" stroke-width="6" stroke-linecap="round"/><circle cx="76" cy="72" r="21" fill="#edf7fc" stroke="#1a1a1a" stroke-width="5"/><path d="M91 88l18 20" stroke="#1a1a1a" stroke-width="8" stroke-linecap="round"/></svg></div>
       <div class="text"><h2>Survey detective</h2><p>Somebody registered a hand pump in a hurry. Find the five mistakes and fix them.</p><strong>5 points a mistake</strong></div>
+    </a>
+    <a class="card" href="face-the-crowd.html">
+      <div class="pic" style="background:#b7e1f2"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M16 8h88a8 8 0 0 1 8 8v36a8 8 0 0 1-8 8H70L58 74V60H16a8 8 0 0 1-8-8V16a8 8 0 0 1 8-8z" fill="#fff"/><path d="M24 26h72M24 42h46" stroke="#fc8d67" stroke-width="6" stroke-linecap="round"/><g fill="#1a1a1a"><circle cx="26" cy="88" r="9"/><circle cx="60" cy="88" r="9"/><circle cx="94" cy="88" r="9"/><path d="M10 116a16 16 0 0 1 32 0zM44 116a16 16 0 0 1 32 0zM78 116a16 16 0 0 1 32 0z"/></g></svg></div>
+      <div class="text"><h2>Face the crowd</h2><p>People at the pump want answers. Be the water monitor and tell them the truth.</p><strong>10 points an answer</strong></div>
     </a>
   </nav>
 </main>
