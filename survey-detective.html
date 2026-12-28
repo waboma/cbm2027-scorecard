@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Survey detective</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="games.css">
+<style>
+.record{flex:1;display:grid;grid-auto-rows:1fr;gap:.45rem}
+.row{display:grid;grid-template-columns:8.5rem 1.2fr 2.2fr;align-items:center;gap:1rem;background:var(--pale);border-radius:.7rem;padding:.2rem .6rem .2rem 1.3rem;font-size:1.2rem;min-height:2.8rem}
+.row.bad{background:var(--peach)}
+.row .out{display:flex;justify-content:space-between;align-items:center;gap:.8rem}
+.row .btn{padding:.3rem 1rem;margin-left:auto;background:#fff;border:2px solid var(--sky)}
+.row .award{font-size:1.1rem;flex-wrap:nowrap}
+.row.bad .value{text-decoration:line-through;text-decoration-thickness:2px}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Mzumbe University logo">
+  <h1>Survey detective</h1>
+  <button id="timer" class="btn" type="button"></button>
+  <button id="restart" class="btn" type="button">Restart game</button>
+  <a class="btn nav" href="index.html">All games</a>
+</header>
+<main id="game"></main>
+<footer id="strip"></footer>
+<script src="games.js"></script>
+<script>
+const { el } = CBM;
+const POINTS = 5;
+// An invented record: a public village hand pump. Rows with a fix are the mistakes.
+const RECORD = [
+  { label: 'Site type', value: 'Household', fix: 'Water point: it is a hand pump' },
+  { label: 'Name', value: 'Pump', fix: 'A name others can recognise' },
+  { label: 'Description', value: 'Hand pump beside the primary school' },
+  { label: 'Privacy', value: 'Private', fix: 'Public: everyone uses it' },
+  { label: 'GPS', value: 'Not recorded', fix: 'Set it on the map' },
+  { label: 'Photo', value: '1 photo added' },
+  { label: 'Draft saved as', value: 'Untitled', fix: 'The water point name' }
+];
+const MISTAKES = RECORD.filter(r => r.fix).length;
+const fresh = () => ({ open: [], done: false, teams: RECORD.map(() => []) });
+const saved = CBM.progress('detective');
+let state = saved.load(fresh);
+const timer = CBM.timer(360);
+const game = document.getElementById('game');
+const button = (text, cls, onclick) => el('button', { type: 'button', className: 'btn ' + cls, textContent: text, onclick });
+const change = fn => { fn(); saved.save(state); draw(); };
+const restart = () => { timer.reset(); change(() => { state = fresh(); }); };
+document.getElementById('restart').onclick = restart;
+
+function draw() {
+  if (state.done) {
+    const total = {};
+    state.teams.flat().forEach(i => { total[i] = (total[i] || 0) + POINTS; });
+    game.replaceChildren(CBM.endScreen(total, restart));
+    return CBM.carryScores();
+  }
+  const found = state.open.filter(i => RECORD[i].fix).length;
+  const rows = RECORD.map((r, i) => {
+    const open = state.open.includes(i);
+    const out = el('div', { className: 'out' });
+    if (!open) {
+      const b = button('Check', '', () => { if (r.fix && found === MISTAKES - 1) CBM.splash(); change(() => { state.open.push(i); }); });
+      b.setAttribute('aria-label', 'Check ' + r.label);
+      out.append(b);
+    } else {
+      out.append(el('strong', { textContent: r.fix || 'Correct' }));
+      if (r.fix) out.append(CBM.award(POINTS, state.teams[i], { onChange: () => saved.save(state) }));
+    }
+    return el('div', { className: 'row' + (open && r.fix ? ' bad' : '') },
+      el('strong', { textContent: r.label }), el('span', { className: 'value', textContent: r.value }), out);
+  });
+  game.replaceChildren(
+    el('div', { className: 'top' }, el('h2', { textContent: found === MISTAKES ? 'All five mistakes found' : `Find the five mistakes: ${found} of ${MISTAKES} found` }),
+      button('Finish', 'go', () => change(() => { state.done = true; }))),
+    el('p', { className: 'rule', textContent: `A public hand pump, registered in a hurry. Write down each mistake and how to fix it. ${POINTS} points for each mistake your team can fix.` }),
+    el('div', { className: 'record' }, ...rows));
+}
+draw();
+</script>
+</body>
+</html>

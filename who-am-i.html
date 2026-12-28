@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who am I?</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="games.css">
+<style>
+.clue{flex:1;display:grid;grid-template-columns:1fr 9rem;align-items:center;gap:1rem;border:2px dashed var(--sky);border-radius:.8rem;padding:.5rem .7rem .5rem 1.4rem;font-size:1.25rem}
+.clue.open{border-style:solid;background:var(--pale);font-size:1.65rem}
+.clue b{background:var(--mist);border-radius:.6rem;padding:.6rem 0;text-align:center;font-size:1.25rem}
+.clue.now b{background:var(--coral)}
+.answer{background:var(--peach);border-radius:.8rem;padding:.9rem 1.4rem;display:grid;gap:.6rem}
+.answer h2{font-size:2.2rem}
+.answer p{font-size:1.25rem}
+.answer .actions{justify-content:space-between}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Mzumbe University logo">
+  <h1>Who am I?</h1>
+  <button id="timer" class="btn" type="button"></button>
+  <button id="restart" class="btn" type="button">Restart game</button>
+  <a class="btn nav" href="index.html">All games</a>
+</header>
+<main id="game"></main>
+<footer id="strip"></footer>
+<script src="games.js"></script>
+<script>
+const { el } = CBM;
+const POINTS = [30, 20, 10];
+const ROUNDS = [
+  { name: 'CBWSO', about: 'The community-based water supply organisation owns, runs and maintains the scheme.',
+    clues: ['I belong to the community, but I am not the village council.', 'People pay me for water, and I must keep the scheme running.', 'I send performance reports to RUWASA.'] },
+  { name: 'National Water Fund', about: 'The National Water Fund finances water supply and the protection of catchment areas.',
+    clues: ['I never dig a well, but many wells need me.', 'I work at national level, next to the Ministry.', 'I find money, pay it out and check how it is used.'] },
+  { name: 'Village council', about: 'The village council supports the CBWSO, fits its budget into the village budget and resolves its conflicts.',
+    clues: ['I do much more than water.', 'I help to create the CBWSO, but I do not run the pumps.', 'When people in the CBWSO quarrel, I help to solve it.'] }
+];
+const fresh = () => ({ round: 0, clue: 0, shown: false, won: ROUNDS.map(() => ({ points: 0, teams: [] })) });
+const saved = CBM.progress('who');
+let state = saved.load(fresh);
+const timer = CBM.timer(180);
+const game = document.getElementById('game');
+const button = (text, cls, onclick) => el('button', { type: 'button', className: 'btn ' + cls, textContent: text, onclick });
+const change = fn => { fn(); saved.save(state); draw(); };
+const restart = () => { timer.reset(); change(() => { state = fresh(); }); };
+document.getElementById('restart').onclick = restart;
+
+function draw() {
+  if (state.round >= ROUNDS.length) {
+    const total = {};
+    state.won.forEach(w => w.teams.forEach(i => { total[i] = (total[i] || 0) + w.points; }));
+    game.replaceChildren(CBM.endScreen(total, restart));
+    return CBM.carryScores();
+  }
+  const r = ROUNDS[state.round], won = state.won[state.round];
+  const clues = r.clues.map((text, i) => {
+    const open = i <= state.clue || state.shown;
+    return el('div', { className: 'clue' + (open ? ' open' : '') + (i === state.clue ? ' now' : '') },
+      el('span', { textContent: open ? text : `Clue ${i + 1} is still hidden` }), el('b', { textContent: POINTS[i] + ' points' }));
+  });
+  const last = state.round === ROUNDS.length - 1;
+  const bottom = state.shown
+    ? el('section', { className: 'answer' },
+        el('h2', { textContent: r.name }), el('p', { textContent: r.about }),
+        el('div', { className: 'actions' },
+          el('strong', { textContent: `Who had it first? ${won.points} points` }),
+          CBM.award(won.points, won.teams, { single: true, onChange: () => saved.save(state) }),
+          button(last ? 'Finish' : 'Next round', 'go', () => { timer.reset(); change(() => { state.round++; state.clue = 0; state.shown = false; }); })))
+    : el('div', { className: 'actions' },
+        ...(state.clue < 2 ? [button('Next clue', 'nav', () => change(() => { state.clue++; }))] : []),
+        button('Show the answer', 'go', () => { CBM.splash(); change(() => { state.shown = true; won.points = POINTS[state.clue]; }); }));
+  game.replaceChildren(
+    el('h2', { textContent: `Round ${state.round + 1} of ${ROUNDS.length}` }),
+    el('p', { className: 'rule', textContent: 'Write your answer on paper and bring it forward. One answer per team for each clue. The first correct team wins the points.' }),
+    ...clues, bottom);
+}
+draw();
+</script>
+</body>
+</html>

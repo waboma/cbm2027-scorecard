@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CBM class games</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="games.css">
+<style>
+.games{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
+.card{display:flex;flex-direction:column;border-radius:1rem;overflow:hidden;background:var(--pale);color:var(--ink);text-decoration:none;transition:transform .15s}
+.card:hover{transform:translateY(-.3rem)}
+.pic{flex:1;display:grid;place-items:center;padding:1rem;min-height:10rem}
+.pic svg{height:min(30vh,15rem);max-width:100%}
+.text{padding:1rem 1.5rem 1.4rem;display:grid;gap:.4rem;font-size:1.2rem}
+.text h2{font-size:2rem}
+@media (max-width:700px){.games{grid-template-columns:1fr}body{padding:1rem}}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Mzumbe University logo">
+  <h1>CBM class games</h1>
+</header>
+<main>
+  <nav class="games" aria-label="Games">
+    <a class="card" href="who-am-i.html">
+      <div class="pic" style="background:#87ceeb"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 6C82 38 98 56 98 78a38 38 0 0 1-76 0C22 56 38 38 60 6z" fill="#fff"/><text x="60" y="98" text-anchor="middle" font-family="Cambria,Caladea,Georgia,serif" font-weight="700" font-size="62" fill="#1a1a1a">?</text></svg></div>
+      <div class="text"><h2>Who am I?</h2><p>Three clues about who does what in rural water. The earlier you know, the more you win.</p><strong>30, 20 or 10 points a round</strong></div>
+    </a>
+    <a class="card" href="raise-your-flag.html">
+      <div class="pic" style="background:#fc8d67"><svg viewBox="0 0 120 120" aria-hidden="true"><g stroke="#1a1a1a" stroke-width="3" stroke-linecap="round"><path d="M14 10v104M46 10v104M78 10v104"/></g><path d="M16 12h26l-7 10 7 10H16z" fill="#e02b2b"/><path d="M48 12h26l-7 10 7 10H48z" fill="#ffd34d"/><path d="M80 12h26l-7 10 7 10H80z" fill="#2e9d4d"/></svg></div>
+      <div class="text"><h2>Raise your flag</h2><p>Read the bag and the plate, then raise the right flag, all at the same moment.</p><strong>10 points a sample</strong></div>
+    </a>
+    <a class="card" href="survey-detective.html">
+      <div class="pic" style="background:#fdc695"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="16" y="8" width="70" height="98" rx="7" fill="#fff"/><path d="M28 28h46M28 44h46M28 60h26M28 76h20" stroke="#87ceeb" stroke-width="6" stroke-linecap="round"/><circle cx="76" cy="72" r="21" fill="#edf7fc" stroke="#1a1a1a" stroke-width="5"/><path d="M91 88l18 20" stroke="#1a1a1a" stroke-width="8" stroke-linecap="round"/></svg></div>
+      <div class="text"><h2>Survey detective</h2><p>Somebody registered a hand pump in a hurry. Find the five mistakes and fix them.</p><strong>5 points a mistake</strong></div>
+    </a>
+  </nav>
+</main>
+<footer id="strip"></footer>
+<script src="games.js"></script>
+</body>
+</html>
