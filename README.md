@@ -9,6 +9,7 @@ Open the games: https://waboma.github.io/cbm2027-scorecard/
 | `who-am-i.html` | Three rounds of clues about who does what in rural water |
 | `raise-your-flag.html` | Read a water test and choose the right flag |
 | `survey-detective.html` | Find five mistakes in a survey record |
+| `face-the-crowd.html` | Answer the crowd's questions about a water test |
 | `scoreboard.html` | Team scores and timer |
 
 Points given in a game appear on the scoreboard. Scores stay in the browser of the computer you play on. They are not sent anywhere.
