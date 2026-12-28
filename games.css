@@ -1,0 +1,54 @@
+/* Shared look for the CBM class games. Sized for a projector: each page fits one screen. */
+:root{--sky:#87ceeb;--coral:#fc8d67;--peach:#fdc695;--pale:#edf7fc;--mist:#b7e1f2;--ink:#1a1a1a;--link:#1f5f7a;
+  --head:Cambria,Caladea,Georgia,serif;--gap:clamp(.6rem,1.1vw,1.2rem)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:clamp(13px,min(1.45vw,2.45vh),30px)}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;gap:var(--gap);padding:1.1rem 2.4rem;background:#fff;color:var(--ink);font-family:Calibri,Carlito,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:1rem}
+header img{height:3.4rem}
+h1{font:700 2.1rem/1.1 var(--head);margin:0;flex:1}
+h2{font:700 1.7rem/1.15 var(--head);margin:0}
+p{margin:0}
+main{flex:1;display:flex;flex-direction:column;gap:var(--gap)}
+.btn{font:inherit;font-weight:700;color:var(--ink);text-decoration:none;border:0;border-radius:.6rem;padding:.55rem 1rem;background:var(--peach);cursor:pointer}
+.btn:hover{filter:brightness(.95)}
+.btn.go{background:var(--coral)}
+.btn.nav{background:var(--sky)}
+:is(.btn,a,button):focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.rule{font-size:1.25rem}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem}
+.actions strong{font-size:1.2rem}
+.actions .btn{font-size:1.2rem;padding:.7rem 1.4rem}
+#timer{min-width:9.5rem;font-variant-numeric:tabular-nums;background:var(--pale);border:2px solid var(--sky)}
+#timer.end{background:var(--coral);border-color:var(--coral)}
+
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+
+/* Score strip */
+#strip{display:flex;gap:.7rem;align-items:stretch}
+#strip .team{flex:1;display:flex;justify-content:space-between;align-items:center;border-radius:.6rem;padding:.35rem 1rem;font-weight:700;font-size:1.15rem;min-width:0}
+#strip .team span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#strip b{font:700 1.9rem/1.2 var(--head);margin-left:.6rem}
+#strip .btn{display:flex;align-items:center}
+.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.5)}}
+
+/* Team buttons used to give points */
+.award{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.award button{font:inherit;font-weight:700;color:var(--ink);cursor:pointer;background:#fff;border:2px solid var(--link);border-radius:2rem;padding:.4rem 1.1rem}
+.award button[aria-pressed=true]{background:var(--link);color:#fff}
+.award button[aria-pressed=true]::before{content:"\2713\00a0"}
+
+/* End of a game */
+.end{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.6rem;text-align:center}
+.end h2{font-size:3rem}
+.end ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:1.2rem}
+.end li{border-radius:1rem;padding:1rem 2.2rem;font-weight:700;font-size:1.4rem;min-width:11rem}
+.end li b{display:block;font:700 4rem/1.1 var(--head)}
+.end .actions{justify-content:center}
+
+/* Falling drops for a right answer */
+.drop{position:fixed;top:-3rem;width:1.1rem;height:1.1rem;border-radius:0 50% 50% 50%;transform:rotate(45deg);pointer-events:none;animation:fall 1.7s ease-in forwards;z-index:5}
+@keyframes fall{to{top:105vh}}
+@media (prefers-reduced-motion:reduce){.drop{display:none}.bump{animation:none}}
